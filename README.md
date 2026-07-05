@@ -15,18 +15,59 @@ An internal Q&A bot sounds simple, but doing it right means solving three proble
 ## Architecture
 
 ```mermaid
-flowchart LR
-    A[Slack: @mention in thread] -->|Slack Trigger| B[Check Not Bot]
-    B --> C[AI Agent]
-    C --> D[Chat Model<br/>OpenClaude / mimo-v2.5-pro]
-    C --> E[Window Buffer Memory<br/>key = thread_ts]
-    C --> F[Search Internal Docs<br/>Supabase pgvector]
-    F --> G[Embeddings Ollama<br/>nomic-embed-text]
-    C --> H[Web Search<br/>Tavily API]
-    C --> I[Lookup Employee Directory]
-    C --> J[Lookup Oncall Schedule]
-    C --> K[Lookup Sprint Status]
-    C --> L[Slack Reply]
+flowchart TD
+    U["👤 Employee @mentions Sage in a thread"] --> T["⚡ Slack Trigger"]
+    T --> F{"🛑 Check Not Bot"}
+    F -- human message --> AGENT
+
+    subgraph Agent["🧠 AI Agent — Sage"]
+        AGENT(["Decides: answer directly,<br/>search docs, or call a tool"])
+    end
+
+    subgraph Model["💬 Language Model"]
+        D["Chat Model<br/>OpenClaude · mimo-v2.5-pro"]
+    end
+
+    subgraph Memory["🗂️ Conversation Memory"]
+        E["Window Buffer Memory<br/>key = thread_ts, last 10 turns"]
+    end
+
+    subgraph RAG["📚 Internal Knowledge — RAG"]
+        Fdoc["Search Internal Docs<br/>Supabase pgvector"]
+        G["Embeddings · Ollama<br/>nomic-embed-text"]
+        Fdoc --- G
+    end
+
+    subgraph Tools["🛠️ Live Data & External Tools"]
+        H["🌐 Web Search<br/>Tavily API"]
+        I["👥 Employee Directory"]
+        J["📅 On-call Schedule"]
+        K["📊 Sprint Status"]
+    end
+
+    D -.model.-> AGENT
+    E -.memory.-> AGENT
+    Fdoc -.tool.-> AGENT
+    H -.tool.-> AGENT
+    I -.tool.-> AGENT
+    J -.tool.-> AGENT
+    K -.tool.-> AGENT
+
+    AGENT --> L["🤖 Slack Reply — posted in the same thread"]
+
+    classDef trigger fill:#36C5F0,color:#000,stroke:#0b7ba7,stroke-width:1px
+    classDef agent fill:#ECB22E,color:#000,stroke:#a3760a,stroke-width:2px
+    classDef rag fill:#2EB67D,color:#fff,stroke:#1a7a52,stroke-width:1px
+    classDef tool fill:#E01E5A,color:#fff,stroke:#9c1440,stroke-width:1px
+    classDef model fill:#4A90D9,color:#fff,stroke:#2f5f8f,stroke-width:1px
+    classDef endpoint fill:#4A154B,color:#fff,stroke:#2e0e30,stroke-width:1px
+
+    class U,L endpoint
+    class T,F trigger
+    class AGENT agent
+    class Fdoc,G rag
+    class H,I,J,K tool
+    class D,E model
 ```
 
 | Component | Technology | Role |
