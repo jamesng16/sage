@@ -1,0 +1,13 @@
+employee_id,full_name,department,role,manager,slack_handle,start_date,employment_status
+EMP001,Nguyen Van An,Backend,Senior Engineer,Do Van Minh,@an.nguyen,2023-03-01,active
+EMP002,Tran Thi Bich,Backend,Engineer,Do Van Minh,@bich.tran,2024-01-15,active
+EMP003,Le Van Cuong,Frontend,Senior Engineer,Ngo Thi Lan,@cuong.le,2022-08-10,active
+EMP004,Pham Thi Dung,Frontend,Engineer,Ngo Thi Lan,@dung.pham,2024-06-01,active
+EMP005,Hoang Van Em,Platform,Engineer,Do Van Minh,@em.hoang,2023-11-20,active
+EMP006,Vu Thi Phuong,Platform,Senior Engineer,Do Van Minh,@phuong.vu,2021-05-05,active
+EMP007,Do Van Minh,Engineering,Engineering Manager,Bui Thi Ha,@minh.do,2020-01-10,active
+EMP008,Ngo Thi Lan,Engineering,Engineering Manager,Bui Thi Ha,@lan.ngo,2020-07-20,active
+EMP009,Bui Thi Ha,Engineering,Director of Engineering,,@ha.bui,2019-02-01,active
+EMP010,Dang Van Khoa,HR,HR Business Partner,Bui Thi Ha,@khoa.dang,2022-04-18,active
+EMP011,Ly Thi Mai,Product,Product Manager,Bui Thi Ha,@mai.ly,2023-09-01,active
+EMP012,Truong Van Nam,IT Support,IT Specialist,Dang Van Khoa,@nam.truong,2024-02-14,active

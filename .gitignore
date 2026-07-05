@@ -1,0 +1,17 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Tooling / session state (not part of the project deliverable)
+.claude/
+.claude-plugin/
+.omc/
+harness.toml
+
+# OS
+.DS_Store

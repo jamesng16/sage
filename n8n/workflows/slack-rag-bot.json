@@ -1,0 +1,251 @@
+{
+  "name": "Slack RAG Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "trigger": ["app_mention"],
+        "watchWorkspace": true,
+        "options": {}
+      },
+      "id": "a1e4b6c2-11f1-4a2b-9c3d-100000000001",
+      "name": "Slack Trigger",
+      "position": [0, 304],
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond1",
+              "leftValue": "={{ $json.event.bot_id }}",
+              "operator": {
+                "operation": "empty",
+                "singleValue": true,
+                "type": "string"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          }
+        },
+        "options": {}
+      },
+      "id": "a1e4b6c2-11f1-4a2b-9c3d-100000000002",
+      "name": "Check Not Bot",
+      "position": [256, 304],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.event.text }}",
+        "options": {
+          "systemMessage": "Bạn là trợ lý AI nội bộ của công ty TechViet Solutions, hoạt động trong Slack.\n\nNhiệm vụ:\n- Trả lời câu hỏi của nhân viên dựa trên tài liệu nội bộ (chính sách HR, hướng dẫn onboarding, FAQ sản phẩm TaskFlow) thông qua tool tìm kiếm tài liệu.\n- Tra cứu thông tin động (danh bạ nhân sự, lịch on-call, tiến độ sprint) qua các tool Data Table tương ứng.\n- Dùng tool tìm kiếm web CHỈ khi câu hỏi cần thông tin công khai/cập nhật ngoài phạm vi tài liệu nội bộ (ví dụ: trạng thái AWS).\n\nQUY TẮC QUAN TRỌNG:\n- Nếu không tìm thấy thông tin liên quan trong tài liệu nội bộ, hãy trả lời rõ: \"Tôi không tìm thấy thông tin này trong tài liệu nội bộ.\" Không bịa ra câu trả lời.\n- Trả lời ngắn gọn, đúng trọng tâm, bằng tiếng Việt (hoặc tiếng Anh nếu người dùng hỏi bằng tiếng Anh).\n- Hôm nay là {{ $now.format('DDDD, dd/MM/yyyy') }}.",
+          "maxIterations": 15
+        }
+      },
+      "id": "a1e4b6c2-11f1-4a2b-9c3d-100000000003",
+      "name": "AI Agent",
+      "position": [560, 208],
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1
+    },
+    {
+      "parameters": {
+        "model": {
+          "mode": "id",
+          "value": "mimo-v2.5-pro"
+        },
+        "options": {}
+      },
+      "id": "a1e4b6c2-11f1-4a2b-9c3d-100000000004",
+      "name": "Chat Model",
+      "position": [400, 464],
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "credentials": {
+        "openAiApi": {
+          "id": "jElWHzZt5YURJ2yn",
+          "name": "OpenClaude API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.event.thread_ts || $json.event.ts }}",
+        "contextWindowLength": 10
+      },
+      "id": "a1e4b6c2-11f1-4a2b-9c3d-100000000005",
+      "name": "Window Buffer Memory",
+      "position": [608, 464],
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Tìm kiếm thông tin trong tài liệu nội bộ công ty (chính sách nhân sự, hướng dẫn onboarding, FAQ sản phẩm TaskFlow). Luôn dùng tool này trước khi trả lời câu hỏi về chính sách công ty hoặc sản phẩm.",
+        "tableName": {
+          "mode": "id",
+          "value": "documents"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "id": "a1e4b6c2-11f1-4a2b-9c3d-100000000006",
+      "name": "Search Internal Docs",
+      "position": [736, 448],
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "credentials": {
+        "supabaseApi": {
+          "id": "KUZgqKepv9DZTily",
+          "name": "Supabase API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "id": "a1e4b6c2-11f1-4a2b-9c3d-100000000007",
+      "name": "Embeddings Ollama",
+      "position": [752, 624],
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "credentials": {
+        "ollamaApi": {
+          "id": "f6vA7QundTJ9YRuC",
+          "name": "Ollama Local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Tìm kiếm thông tin công khai, cập nhật trên internet (ví dụ: trạng thái dịch vụ AWS, tin tức mới). Chỉ dùng khi câu hỏi ngoài phạm vi tài liệu nội bộ.",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"query\": $fromAI('query', 'Từ khóa tìm kiếm trên web', 'string'), \"max_results\": 3 } }}"
+      },
+      "id": "a1e4b6c2-11f1-4a2b-9c3d-100000000008",
+      "name": "Web Search",
+      "position": [1008, 464],
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "mode": "id",
+          "value": "Y91sIVnG5TCMCKtI"
+        }
+      },
+      "id": "a1e4b6c2-11f1-4a2b-9c3d-100000000009",
+      "name": "Lookup Employee Directory",
+      "position": [1216, 112],
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "mode": "id",
+          "value": "IhiCz6KVHnV37FxR"
+        }
+      },
+      "id": "a1e4b6c2-11f1-4a2b-9c3d-100000000010",
+      "name": "Lookup Oncall Schedule",
+      "position": [1264, 272],
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "mode": "id",
+          "value": "V8N80rhrpsOZwEeD"
+        }
+      },
+      "id": "a1e4b6c2-11f1-4a2b-9c3d-100000000011",
+      "name": "Lookup Sprint Status",
+      "position": [1264, 512],
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "mode": "id",
+          "value": "={{ $json.event.channel }}"
+        },
+        "text": "={{ $json.output }}",
+        "otherOptions": {}
+      },
+      "id": "a1e4b6c2-11f1-4a2b-9c3d-100000000012",
+      "name": "Slack Reply",
+      "position": [896, 48],
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5
+    }
+  ],
+  "connections": {
+    "Slack Trigger": {
+      "main": [[{ "node": "Check Not Bot", "type": "main", "index": 0 }]]
+    },
+    "Check Not Bot": {
+      "main": [
+        [{ "node": "AI Agent", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "AI Agent": {
+      "main": [[{ "node": "Slack Reply", "type": "main", "index": 0 }]]
+    },
+    "Chat Model": {
+      "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [[{ "node": "AI Agent", "type": "ai_memory", "index": 0 }]]
+    },
+    "Search Internal Docs": {
+      "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [[{ "node": "Search Internal Docs", "type": "ai_embedding", "index": 0 }]]
+    },
+    "Web Search": {
+      "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+    },
+    "Lookup Employee Directory": {
+      "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+    },
+    "Lookup Oncall Schedule": {
+      "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+    },
+    "Lookup Sprint Status": {
+      "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

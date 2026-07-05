@@ -1,0 +1,10 @@
+week_start,week_end,team,primary_oncall,backup_oncall,contact_slack
+2026-06-29,2026-07-05,Backend,Nguyen Van An,Tran Thi Bich,@an.nguyen
+2026-06-29,2026-07-05,Frontend,Le Van Cuong,Pham Thi Dung,@cuong.le
+2026-06-29,2026-07-05,Platform,Hoang Van Em,Vu Thi Phuong,@em.hoang
+2026-07-06,2026-07-12,Backend,Tran Thi Bich,Nguyen Van An,@bich.tran
+2026-07-06,2026-07-12,Frontend,Pham Thi Dung,Le Van Cuong,@dung.pham
+2026-07-06,2026-07-12,Platform,Vu Thi Phuong,Hoang Van Em,@phuong.vu
+2026-07-13,2026-07-19,Backend,Nguyen Van An,Tran Thi Bich,@an.nguyen
+2026-07-13,2026-07-19,Frontend,Le Van Cuong,Pham Thi Dung,@cuong.le
+2026-07-13,2026-07-19,Platform,Hoang Van Em,Vu Thi Phuong,@em.hoang

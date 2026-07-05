@@ -1,0 +1,57 @@
+{
+  "sprint": {
+    "id": "SPRINT-2026-13",
+    "name": "Sprint 13",
+    "start_date": "2026-06-29",
+    "end_date": "2026-07-12",
+    "team": "Backend"
+  },
+  "tasks": [
+    {
+      "task_id": "TF-1042",
+      "title": "Fix pagination bug in reports API",
+      "assignee": "Nguyen Van An",
+      "status": "Done",
+      "label": "bug",
+      "linked_pr": "backend-repo#452"
+    },
+    {
+      "task_id": "TF-1043",
+      "title": "Add rate limiting to public API",
+      "assignee": "Tran Thi Bich",
+      "status": "In Progress",
+      "label": "feature",
+      "linked_pr": null
+    },
+    {
+      "task_id": "TF-1044",
+      "title": "Refactor auth middleware",
+      "assignee": "Nguyen Van An",
+      "status": "In Progress",
+      "label": "chore",
+      "linked_pr": null
+    },
+    {
+      "task_id": "TF-1045",
+      "title": "Write integration tests for webhook handler",
+      "assignee": "Tran Thi Bich",
+      "status": "To Do",
+      "label": "chore",
+      "linked_pr": null
+    },
+    {
+      "task_id": "TF-1046",
+      "title": "Investigate memory leak in background worker",
+      "assignee": "Nguyen Van An",
+      "status": "To Do",
+      "label": "bug",
+      "linked_pr": null
+    }
+  ],
+  "summary": {
+    "total_tasks": 5,
+    "done": 1,
+    "in_progress": 2,
+    "to_do": 2
+  }
+}
