@@ -1,4 +1,4 @@
-# Bộ câu hỏi test mẫu — Slack RAG Bot
+# Bộ câu hỏi test mẫu — Sage
 
 Dùng bộ này để quay video/GIF demo, phủ đủ 3 luồng chính: (1) RAG trả lời đúng từ tài liệu tĩnh, (2) Fallback khi ngoài phạm vi, (3) Tool-calling khi cần data động/real-time.
 

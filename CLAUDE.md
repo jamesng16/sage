@@ -4,7 +4,7 @@
 
 ## 1. Tổng quan dự án
 
-**Tên:** Slack AI Assistant nội bộ (Internal Slack RAG Bot)
+**Tên:** Sage — Trợ lý AI nội bộ trên Slack (Internal Slack RAG Bot)
 
 **Mục tiêu:** Xây dựng một bot Slack có thể trả lời câu hỏi của nhân viên bằng cách tra cứu (RAG) trên một bộ tài liệu nội bộ (HR policy, onboarding doc, product docs giả định...), nhớ context theo thread hội thoại, và có khả năng gọi thêm tool ngoài (web search, query database) khi câu hỏi vượt quá phạm vi tài liệu.
 
