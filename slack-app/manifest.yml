@@ -1,10 +1,10 @@
 display_information:
-  name: TechViet AI Assistant
+  name: Sage
   description: Trợ lý AI nội bộ trả lời câu hỏi từ tài liệu công ty (RAG) trên Slack
   background_color: "#4A154B"
 features:
   bot_user:
-    display_name: techviet-ai-assistant
+    display_name: sage
     always_online: true
 oauth_config:
   scopes:
